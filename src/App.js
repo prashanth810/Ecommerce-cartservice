@@ -7,6 +7,9 @@ import Cartroute from "./routes/Cartroute.js";
 import Whichlistroute from "./routes/Whichlistroute.js";
 import startGrpcServer from "./grpc/grpcServer.js";
 import healthRouter from "./health/health.routes.js";
+// Swagger imports
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
 
 
 const app = express();
@@ -31,6 +34,9 @@ app.get("/", (req, res) => {
     return res.status(200).json({ success: true, message: "Cart service running from app" })
 })
 
+// Swagger documentation
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // routes 
 app.use("/api/auth/v3", Cartroute);
 app.use("/api/auth/v3", Whichlistroute);
@@ -41,6 +47,7 @@ app.use("/health", healthRouter); // HEALTH (before all other routes)
 ConnectionDb().then(() => {
     app.listen(PORT, () => {
         console.log(`Cart service is running http://localhost:${PORT}`)
+        console.log(`Swagger Docs: http://localhost:${PORT}/api-docs`)
     })
     // gRPC server (used by the payment / order service)
     startGrpcServer();
